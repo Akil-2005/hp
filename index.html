@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Akil — Full-Stack Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-obsidian: #07070c;
+            --surface: rgba(17, 17, 27, 0.65);
+            --surface-solid: #0f0f18;
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --violet-primary: #8b5cf6;
+            --violet-bright: #a855f7;
+            --violet-glow: rgba(139, 92, 246, 0.22);
+            --platinum: #f8fafc;
+            --slate-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: var(--platinum);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .font-serif-accent {
+            font-family: 'Instrument Serif', Georgia, serif;
+        }
+
+        .font-mono-label {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animated Architectural Grid Background */
+        .architectural-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, #000 35%, transparent 100%);
+            animation: gridDrift 28s linear infinite;
+        }
+
+        @keyframes gridDrift {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 64px 64px;
+            }
+        }
+
+        /* Ambient Vibranium Radial Glows */
+        .ambient-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 15% 18%, rgba(139, 92, 246, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 72%, rgba(168, 85, 247, 0.1), transparent 45%);
+        }
+
+        /* Cursor-following Spotlight */
+        #cursor-spotlight {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(620px circle at var(--mouse-x, 50%) var(--mouse-y, 25%), rgba(139, 92, 246, 0.13), transparent 45%);
+            transition: background 0.08s ease;
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-1 {
+            transition-delay: 0.08s;
+        }
+
+        .delay-2 {
+            transition-delay: 0.16s;
+        }
+
+        .delay-3 {
+            transition-delay: 0.24s;
+        }
+
+        .delay-4 {
+            transition-delay: 0.32s;
+        }
+
+        /* Navbar active indicator */
+        .nav-link {
+            position: relative;
+            padding: 0.35rem 0;
+            transition: color 0.25s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 100%;
+            height: 1.5px;
+            background: linear-gradient(90deg, #8b5cf6, #c084fc);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #f8fafc;
+        }
+
+        .nav-link.active::after,
+        .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* Gradient Text */
+        .text-violet-gradient {
+            background: linear-gradient(135deg, #c084fc 0%, #8b5cf6 52%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Pulsing Availability Dot */
+        .pulse-dot {
+            position: relative;
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background-color: #a855f7;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.85);
+        }
+
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 1.5px solid #a855f7;
+            animation: pingRing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes pingRing {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: scale(2.1);
+                opacity: 0;
+            }
+        }
+
+        /* CTA Buttons with Gradient Sweep */
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: #f8fafc;
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            transition: left 0.55s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -8px rgba(139, 92, 246, 0.65);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 15, 24, 0.65);
+            color: var(--platinum);
+            transition: all 0.25s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: rgba(168, 85, 247, 0.65);
+            background: rgba(139, 92, 246, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px -10px rgba(139, 92, 246, 0.45);
+        }
+
+        /* Skill Pills */
+        .skill-pill {
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 15, 24, 0.72);
+            color: #e2e8f0;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .skill-pill:hover {
+            border-color: #a855f7;
+            color: #f8fafc;
+            background: rgba(139, 92, 246, 0.16);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px -6px rgba(139, 92, 246, 0.55);
+        }
+
+        /* Spotlight Cards (Projects & Certs) */
+        .spotlight-card {
+            position: relative;
+            background: rgba(13, 13, 22, 0.72);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .spotlight-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(360px circle at var(--card-x, 50%) var(--card-y, 50%), rgba(168, 85, 247, 0.18), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+
+        .spotlight-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(168, 85, 247, 0.55);
+            box-shadow: 0 18px 40px -18px rgba(139, 92, 246, 0.45);
+        }
+
+        /* Contact Interactive Grid Item */
+        .contact-cell {
+            position: relative;
+            background: rgba(13, 13, 22, 0.6);
+            border: 1px solid var(--border-subtle);
+            transition: all 0.28s ease;
+            cursor: pointer;
+        }
+
+        .contact-cell:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: rgba(168, 85, 247, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+            transform: translateY(100px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Editorial Section Rule */
+        .section-rule {
+            height: 1px;
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.5) 0%, rgba(148, 163, 184, 0.15) 35%, transparent 100%);
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-violet-500/30 selection:text-violet-100">
+
+    <!-- Ambient Layers -->
+    <div class="ambient-glow"></div>
+    <div class="architectural-grid"></div>
+    <div id="cursor-spotlight"></div>
+
+    <!-- Sticky Glassmorphic Navbar -->
+    <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-[#07070c]/75 border-b border-slate-400/10">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <a href="#hero"
+                class="font-display font-bold text-lg tracking-wider text-slate-50 flex items-center gap-2 group">
+                <span
+                    class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-400/40 flex items-center justify-center text-sm text-violet-300 group-hover:bg-violet-500/25 group-hover:border-violet-300 transition">AK</span>
+                <span class="hidden sm:inline text-xs font-mono-label text-slate-400 tracking-widest">AKIL.DEV</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 font-mono-label text-[11px] tracking-[0.18em] text-slate-400">
+                <a href="#skills" class="nav-link">SKILLS</a>
+                <a href="#experience" class="nav-link">EXPERIENCE</a>
+                <a href="#projects" class="nav-link">PROJECTS</a>
+                <a href="#certifications" class="nav-link">CERTIFICATIONS</a>
+                <a href="#contact" class="nav-link">CONTACT</a>
+            </nav>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="mobile-menu-btn" aria-label="Toggle Menu"
+                class="md:hidden p-2 rounded-lg border border-slate-400/20 text-slate-200 hover:border-violet-400/50 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu"
+            class="hidden md:hidden bg-[#0a0a12]/95 border-b border-slate-400/10 px-5 py-4 space-y-3 font-mono-label text-xs tracking-[0.18em] text-slate-300">
+            <a href="#skills" class="block py-1.5 hover:text-violet-300 transition">SKILLS</a>
+            <a href="#experience" class="block py-1.5 hover:text-violet-300 transition">EXPERIENCE</a>
+            <a href="#projects" class="block py-1.5 hover:text-violet-300 transition">PROJECTS</a>
+            <a href="#certifications" class="block py-1.5 hover:text-violet-300 transition">CERTIFICATIONS</a>
+            <a href="#contact" class="block py-1.5 hover:text-violet-300 transition">CONTACT</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-5 sm:px-8">
+
+        <!-- 1. Hero Section -->
+        <section id="hero" class="min-h-screen flex flex-col justify-center pt-24 pb-16">
+            <div
+                class="reveal is-visible inline-flex items-center gap-3 self-start px-3.5 py-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 mb-8">
+                <span class="pulse-dot"></span>
+                <span class="font-mono-label text-[11px] tracking-[0.2em] text-violet-200 uppercase">Available for
+                    Opportunities</span>
+            </div>
+
+            <h1 class="reveal is-visible delay-1 leading-[0.95] tracking-tight mb-6">
+                <span
+                    class="block font-display font-bold text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-slate-50">Akil</span>
+                <span
+                    class="block font-serif-accent italic font-normal text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-violet-gradient pr-2">Developer.</span>
+            </h1>
+
+            <p
+                class="reveal is-visible delay-2 font-mono-label text-[11px] sm:text-xs tracking-[0.18em] text-slate-400 uppercase mb-8">
+                Full-Stack Developer &nbsp;•&nbsp; Java &amp; Spring Boot &nbsp;•&nbsp; DSA Enthusiast
+            </p>
+
+            <div class="reveal is-visible delay-3 max-w-2xl border-l-2 border-violet-500 pl-5 sm:pl-6 mb-10">
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed font-light">
+                    Final-year Computer Science &amp; Engineering undergraduate focused on building scalable backend
+                    REST APIs, interactive React frontends, and solving algorithmic challenges in Java.
+                </p>
+            </div>
+
+            <div class="reveal is-visible delay-4 flex flex-wrap items-center gap-3.5">
+                <a href="https://github.com/Akil-2005" target="_blank" rel="noopener noreferrer"
+                    class="btn-primary px-6 py-3 rounded-lg font-mono-label text-xs tracking-[0.15em] font-semibold inline-flex items-center gap-2">
+                    GITHUB <span>↗️</span>
+                </a>
+                <a href="https://leetcode.com/u/Xe8AvVMnyf" target="_blank" rel="noopener noreferrer"
+                    class="btn-outline px-6 py-3 rounded-lg font-mono-label text-xs tracking-[0.15em] font-medium inline-flex items-center gap-2">
+                    LEETCODE <span>↗️</span>
+                </a>
+                <a href="#contact"
+                    class="btn-outline px-6 py-3 rounded-lg font-mono-label text-xs tracking-[0.15em] font-medium inline-flex items-center gap-2">
+                    EMAIL ME
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. Education / Experience Section -->
+        <section id="experience" class="py-20 sm:py-24 border-t border-slate-400/10">
+            <div class="reveal flex items-center gap-4 mb-12">
+                <span class="font-mono-label text-xs tracking-[0.25em] text-violet-400 uppercase">Education</span>
+                <div class="section-rule flex-1"></div>
+            </div>
+
+            <div class="reveal grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-start">
+                <div class="md:col-span-3">
+                    <p class="font-mono-label text-sm tracking-widest text-violet-300">2023 — 2027</p>
+                    <p class="font-mono-label text-[11px] text-slate-500 mt-1 uppercase tracking-wider">8th Semester •
+                        Final Year</p>
+                </div>
+
+                <div class="md:col-span-9 spotlight-card rounded-2xl p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="font-display text-2xl sm:text-3xl font-semibold text-slate-50">B.E. Computer Science
+                            &amp; Engineering</h2>
+                        <span
+                            class="font-mono-label text-[11px] px-3 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Undergraduate</span>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed mb-5">
+                        Strong academic and practical focus on Data Structures &amp; Algorithms, Object-Oriented
+                        Programming (OOPs), Database Management Systems (DBMS/SQL), Software Engineering, and Full-Stack
+                        Web Development.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span
+                            class="font-mono-label text-[11px] px-2.5 py-1 rounded-md bg-slate-800/70 text-slate-300 border border-slate-700/60">Data
+                            Structures &amp; Algorithms</span>
+                        <span
+                            class="font-mono-label text-[11px] px-2.5 py-1 rounded-md bg-slate-800/70 text-slate-300 border border-slate-700/60">OOPs</span>
+                        <span
+                            class="font-mono-label text-[11px] px-2.5 py-1 rounded-md bg-slate-800/70 text-slate-300 border border-slate-700/60">DBMS
+                            / SQL</span>
+                        <span
+                            class="font-mono-label text-[11px] px-2.5 py-1 rounded-md bg-slate-800/70 text-slate-300 border border-slate-700/60">Software
+                            Engineering</span>
+                        <span
+                            class="font-mono-label text-[11px] px-2.5 py-1 rounded-md bg-slate-800/70 text-slate-300 border border-slate-700/60">Full-Stack
+                            Development</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Skills Section -->
+        <section id="skills" class="py-20 sm:py-24 border-t border-slate-400/10">
+            <div class="reveal flex items-center gap-4 mb-12">
+                <span class="font-mono-label text-xs tracking-[0.25em] text-violet-400 uppercase">Skills</span>
+                <div class="section-rule flex-1"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Technical -->
+                <div class="reveal delay-1">
+                    <h3 class="font-mono-label text-xs tracking-[0.2em] text-slate-400 uppercase mb-5">Technical</h3>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Java</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Spring Boot</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">JavaScript</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">React</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Python</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">SQL / MySQL</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">HTML5 &amp; CSS3</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">REST APIs</span>
+                    </div>
+                </div>
+
+                <!-- Tools & Frameworks -->
+                <div class="reveal delay-2">
+                    <h3 class="font-mono-label text-xs tracking-[0.2em] text-slate-400 uppercase mb-5">Tools &amp;
+                        Frameworks</h3>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Spring Data JPA</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Hibernate</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Node.js</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Vite</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Git &amp; GitHub</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Postman</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">IntelliJ IDEA</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">VS Code</span>
+                    </div>
+                </div>
+
+                <!-- Core Strengths -->
+                <div class="reveal delay-3">
+                    <h3 class="font-mono-label text-xs tracking-[0.2em] text-slate-400 uppercase mb-5">Core Strengths
+                    </h3>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Data Structures &amp;
+                            Algorithms</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">OOPs</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Problem Solving</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">System Design
+                            Basics</span>
+                        <span class="skill-pill px-3.5 py-2 rounded-lg font-mono-label text-xs">Agile &amp; Scrum</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Featured Projects Section -->
+        <section id="projects" class="py-20 sm:py-24 border-t border-slate-400/10">
+            <div class="reveal flex items-center gap-4 mb-12">
+                <span class="font-mono-label text-xs tracking-[0.25em] text-violet-400 uppercase">Projects</span>
+                <div class="section-rule flex-1"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Project 01 -->
+                <article class="reveal delay-1 spotlight-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <p class="font-mono-label text-[11px] tracking-[0.2em] text-violet-400 mb-3">01 &nbsp;/&nbsp;
+                            Featured</p>
+                        <h3 class="font-display text-2xl font-semibold text-slate-50 mb-4">Student Management System
+                            REST API</h3>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-violet-500/15 text-violet-200 border border-violet-500/25">Spring
+                                Boot</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Hibernate</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Spring
+                                Data JPA</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">MySQL</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Built with Spring Boot, Hibernate, Spring Data JPA, and MySQL featuring full CRUD
+                            operations, input validation, and automated grade and pass/fail calculations.
+                        </p>
+                    </div>
+                    <a href="https://github.com/Akil-2005" target="_blank" rel="noopener noreferrer"
+                        class="font-mono-label text-xs tracking-[0.16em] text-violet-300 hover:text-violet-200 inline-flex items-center gap-2 transition">
+                        VIEW ON GITHUB <span>→</span>
+                    </a>
+                </article>
+
+                <!-- Project 02 -->
+                <article class="reveal delay-2 spotlight-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <p class="font-mono-label text-[11px] tracking-[0.2em] text-violet-400 mb-3">02 &nbsp;/&nbsp;
+                            Full-Stack</p>
+                        <h3 class="font-display text-2xl font-semibold text-slate-50 mb-4">Quran-App</h3>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-violet-500/15 text-violet-200 border border-violet-500/25">React</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Vite</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Node.js</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Express</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Full-stack Quran verses web application built with a React/Vite frontend and a
+                            Node.js/Express server architecture.
+                        </p>
+                    </div>
+                    <a href="https://github.com/Akil-2005" target="_blank" rel="noopener noreferrer"
+                        class="font-mono-label text-xs tracking-[0.16em] text-violet-300 hover:text-violet-200 inline-flex items-center gap-2 transition">
+                        VIEW ON GITHUB <span>→</span>
+                    </a>
+                </article>
+
+                <!-- Project 03 -->
+                <article class="reveal delay-3 spotlight-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <p class="font-mono-label text-[11px] tracking-[0.2em] text-violet-400 mb-3">03 &nbsp;/&nbsp;
+                            Web App</p>
+                        <h3 class="font-display text-2xl font-semibold text-slate-50 mb-4">Shoppin-Website</h3>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-violet-500/15 text-violet-200 border border-violet-500/25">JavaScript</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">HTML5</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">CSS3</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Responsive
+                                UI</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Interactive e-commerce web application built with modern responsive frontend components and
+                            structured product workflows.
+                        </p>
+                    </div>
+                    <a href="https://github.com/Akil-2005" target="_blank" rel="noopener noreferrer"
+                        class="font-mono-label text-xs tracking-[0.16em] text-violet-300 hover:text-violet-200 inline-flex items-center gap-2 transition">
+                        VIEW ON GITHUB <span>→</span>
+                    </a>
+                </article>
+
+                <!-- Project 04 -->
+                <article class="reveal delay-4 spotlight-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <p class="font-mono-label text-[11px] tracking-[0.2em] text-violet-400 mb-3">04 &nbsp;/&nbsp;
+                            Algorithms</p>
+                        <h3 class="font-display text-2xl font-semibold text-slate-50 mb-4">LeetCode &amp; DSA Solutions
+                        </h3>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-violet-500/15 text-violet-200 border border-violet-500/25">Java</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Sliding
+                                Window</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Two-Pointer</span>
+                            <span
+                                class="font-mono-label text-[11px] px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 border border-slate-700/70">Binary
+                                Search</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Structured Java repository showcasing brute-force to optimal approaches across sliding
+                            window, two-pointer, binary search, prefix sum, hashing, and bit manipulation.
+                        </p>
+                    </div>
+                    <a href="https://leetcode.com/u/Xe8AvVMnyf" target="_blank" rel="noopener noreferrer"
+                        class="font-mono-label text-xs tracking-[0.16em] text-violet-300 hover:text-violet-200 inline-flex items-center gap-2 transition">
+                        VIEW ON LEETCODE <span>→</span>
+                    </a>
+                </article>
+            </div>
+        </section>
+
+        <!-- 5. Certifications & Highlights Section -->
+        <section id="certifications" class="py-20 sm:py-24 border-t border-slate-400/10">
+            <div class="reveal flex items-center gap-4 mb-12">
+                <span class="font-mono-label text-xs tracking-[0.25em] text-violet-400 uppercase">Certifications &amp;
+                    Highlights</span>
+                <div class="section-rule flex-1"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="reveal delay-1 spotlight-card rounded-2xl p-6">
+                    <p class="font-mono-label text-[11px] text-violet-400 tracking-widest uppercase mb-2">Naan Mudhalvan
+                    </p>
+                    <h3 class="font-display text-xl font-semibold text-slate-50 mb-1">IBM – Frontend Technologies</h3>
+                    <p class="text-sm text-slate-400">Certified in Frontend Technologies by IBM — demonstrating
+                        knowledge of modern frontend development concepts and technologies.</p>
+                </div>
+
+                <div class="reveal delay-2 spotlight-card rounded-2xl p-6">
+                    <p class="font-mono-label text-[11px] text-violet-400 tracking-widest uppercase mb-2">Frame Work</p>
+                    <h3 class="font-display text-xl font-semibold text-slate-50 mb-1">Spring 5 Basics with Spring Boot
+                    </h3>
+                    <p class="text-sm text-slate-400">Certified in Spring Framework 5 fundamentals and Spring Boot,
+                        demonstrating knowledge of Java-based backend development, REST API development, and building
+                        Spring Boot applications.</p>
+                </div>
+
+
+                <div class="reveal delay-4 spotlight-card rounded-2xl p-6">
+                    <p class="font-mono-label text-[11px] text-violet-400 tracking-widest uppercase mb-2">REST API</p>
+                    <h3 class="font-display text-xl font-semibold text-slate-50 mb-1">Postman API Fundamentals</h3>
+                    <p class="text-sm text-slate-400">Certified in Postman API, demonstrating knowledge of API testing,
+                        sending HTTP requests, validating API responses, and working with REST APIs.</p>
+                </div>
+
+                <div class="reveal delay-3 spotlight-card rounded-2xl p-6">
+                    <p class="font-mono-label text-[11px] text-violet-400 tracking-widest uppercase mb-2">NPTEL</p>
+                    <h3 class="font-display text-xl font-semibold text-slate-50 mb-1">Cloud Computing</h3>
+                    <p class="text-sm text-slate-400">Certified in Cloud Computing by NPTEL, demonstrating knowledge of
+                        cloud computing fundamentals, cloud architecture, service models, and virtualization
+                        technologies.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 6. Contact Section -->
+        <section id="contact" class="py-20 sm:py-24 border-t border-slate-400/10">
+            <div class="reveal flex items-center gap-4 mb-8">
+                <span class="font-mono-label text-xs tracking-[0.25em] text-violet-400 uppercase">Contact</span>
+                <div class="section-rule flex-1"></div>
+            </div>
+
+            <h2
+                class="reveal font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight text-slate-50 mb-10">
+                Let's build <span class="font-serif-accent italic font-normal text-violet-gradient">something.</span>
+            </h2>
+
+            <div
+                class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-2xl overflow-hidden border border-slate-400/15">
+                <button type="button" class="contact-cell p-6 text-left" data-copy="akil.dev@example.com"
+                    data-label="Email">
+                    <span class="block font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-2">Email
+                        (Click to Copy)</span>
+                    <span class="block text-sm sm:text-base text-slate-100 font-medium">akil.si.2005@gmail.comf</span>
+                </button>
+
+                <button type="button" class="contact-cell p-6 text-left" data-copy="https://github.com/Akil-2005"
+                    data-label="GitHub URL">
+                    <span
+                        class="block font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-2">GitHub</span>
+                    <span class="block text-sm sm:text-base text-slate-100 font-medium">github.com/Akil-2005</span>
+                </button>
+
+                <button type="button" class="contact-cell p-6 text-left" data-copy="https://leetcode.com/u/Xe8AvVMnyf"
+                    data-label="LeetCode Handle">
+                    <span
+                        class="block font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-2">LeetCode</span>
+                    <span class="block text-sm sm:text-base text-slate-100 font-medium">Xe8AvVMnyf</span>
+                </button>
+
+                <button type="button" class="contact-cell p-6 text-left" data-copy="akil8xinit"
+                    data-label="GeeksforGeeks Handle">
+                    <span
+                        class="block font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-2">GeeksforGeeks</span>
+                    <span class="block text-sm sm:text-base text-slate-100 font-medium">akil8xinit</span>
+                </button>
+
+                <button type="button" class="contact-cell p-6 text-left" data-copy="Chennai, India"
+                    data-label="Location">
+                    <span
+                        class="block font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-2">Location</span>
+                    <span class="block text-sm sm:text-base text-slate-100 font-medium">Madurai, TamilNadu, India</span>
+                </button>
+
+                <button type="button" class="contact-cell p-6 text-left"
+                    data-copy="Internships • Full-time Software Engineer roles" data-label="Availability">
+                    <span class="block font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-2">Open
+                        To</span>
+                    <span class="block text-sm sm:text-base text-slate-100 font-medium">Internships • Full-time Software
+                        Engineer roles</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 7. Minimal Footer -->
+        <footer class="pt-12 pb-10 border-t border-slate-400/10">
+            <div class="reveal mb-10">
+                <p class="font-mono-label text-[11px] tracking-[0.25em] text-violet-400 uppercase mb-6">Beyond Code</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+                    <div>
+                        <p class="font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-1.5">Focus
+                        </p>
+                        <p class="text-slate-300">Scalable Backend APIs • Clean React UI • Java DSA</p>
+                    </div>
+                    <div>
+                        <p class="font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-1.5">
+                            Currently Studying</p>
+                        <p class="text-slate-300">B.E. CSE (8th Semester, Final Year)</p>
+                    </div>
+                    <div>
+                        <p class="font-mono-label text-[10px] tracking-[0.2em] text-slate-500 uppercase mb-1.5">Open To
+                        </p>
+                        <p class="text-slate-300">Internships • Full-time Software Engineer roles</p>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="pt-6 border-t border-slate-400/10 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono-label text-[11px] text-slate-500">
+                <span>© 2026 Akil • Built with precision</span>
+                <span>Chennai, India</span>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- Click-to-Copy Toast -->
+    <div id="toast"
+        class="px-4 py-3 rounded-xl bg-[#121220]/95 border border-violet-500/50 shadow-2xl flex items-center gap-2.5 text-sm text-slate-100 backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+        <span id="toast-text">Copied to clipboard!</span>
+    </div>
+
+    <script>
+
+        // 1. Cursor-following radial spotlight
+        const spotlight = document.getElementById('cursor-spotlight');
+
+        window.addEventListener('mousemove', (e) => {
+            spotlight.style.setProperty('--mouse-x', e.clientX + 'px');
+            spotlight.style.setProperty('--mouse-y', e.clientY + 'px');
+        }, { passive: true });
+
+        // 2. Spotlight hover effect inside individual cards
+        document.querySelectorAll('.spotlight-card').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+
+                card.style.setProperty('--card-x', (e.clientX - rect.left) + 'px');
+                card.style.setProperty('--card-y', (e.clientY - rect.top) + 'px');
+            });
+        });
+        // 3. Smooth scroll-reveal via IntersectionObserver
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+        // 4. Active navbar link highlight on scroll
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY + 180;
+            sections.forEach((sec) => {
+                const top = sec.offsetTop;
+                const height = sec.offsetHeight;
+                const id = sec.getAttribute('id');
+                if (scrollPos >= top && scrollPos < top + height) {
+                    navLinks.forEach((link) => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { passive: true });
+
+        // 5. Mobile menu toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileMenu.querySelectorAll('a').forEach((a) => {
+            a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 6. Click-to-copy contact cards with toast feedback
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        let toastTimer;
+
+        function showToast(msg) {
+            toastText.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
+        function copyText(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                return true;
+            } catch (err) {
+                return false;
+            } finally {
+                document.body.removeChild(temp);
+            }
+        }
+
+        document.querySelectorAll('.contact-cell').forEach((cell) => {
+            cell.addEventListener('click', () => {
+                const value = cell.getAttribute('data-copy');
+                const label = cell.getAttribute('data-label');
+
+                if (copyText(value)) {
+                    showToast(label + ' copied to clipboard');
+                } else {
+                    showToast('Selected: ' + value);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
